@@ -113,20 +113,6 @@ public class TicketService {
 
                 /** SATIŞ İŞLEMİ */
 
-                // A) Koltukları Dolu Yap
-                for (Seat seat : selectedSeats) {
-                    seat.setSold(true);
-                    seatRepo.save(seat); // Burada versiyon çakışması olursa catch'e düşer
-                }
-                // WebSocket koltuk dolu
-                try {
-                    // Frontend'deki SeatMap.jsx burayı dinliyor (/topic/events/{id}/seats)
-                    messagingTemplate.convertAndSend("/topic/events/" + e.getId() + "/seats", selectedSeats);
-                } catch (Exception ex) {
-                    // Socket hatası verirse sistem durmasın, loglasın yeter
-                    System.err.println("Socket mesajı gönderilemedi: " + ex.getMessage());
-                }
-
 
                 // B) Bileti Oluştur
                 Ticket t = new Ticket();
@@ -138,6 +124,18 @@ public class TicketService {
 
 
                 Ticket savedTicket = ticketRepo.save(t);
+
+                // 3. Koltukları dolu yap ve bu bilete (savedTicket) bağla
+                for (Seat seat : selectedSeats) {
+                    seat.setSold(true);
+                    seat.setTicket(savedTicket); // Koltuğa bilet bağlandı
+                }
+                seatRepo.saveAll(selectedSeats);
+                try {
+                    messagingTemplate.convertAndSend("/topic/events/" + e.getId() + "/seats", selectedSeats);
+                } catch (Exception ex) {
+                    System.err.println("Socket mesajı gönderilemedi: " + ex.getMessage());
+                }
 
                 // KAFKA BİLDİRİM KISMI
                 try {
@@ -203,6 +201,7 @@ public class TicketService {
     }
 
     @Transactional
+    @CacheEvict(value = "sales_reports", allEntries = true)
     public void cancel(Long ticketId, String username) {
         Ticket t = ticketRepo.findById(ticketId)
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.TICKET_NOT_FOUND));
@@ -218,7 +217,21 @@ public class TicketService {
         }
 
         // totalSeats'i değiştirmiyoruz; satış sum(quantity) ile hesaplanıyor.
-        ticketRepo.deleteById(ticketId);
+        List<Seat> bookedSeats = seatRepo.findByTicketId(ticketId);        
+        for (Seat seat : bookedSeats) {
+            seat.setSold(false);
+            seat.setTicket(null);
+        }
+        seatRepo.saveAll(bookedSeats);
+
+        if (!bookedSeats.isEmpty()) {
+            try {
+                messagingTemplate.convertAndSend("/topic/events/" + t.getEvent().getId() + "/seats", bookedSeats);                 
+            } catch (Exception ex) {
+                System.err.println("Socket mesajı gönderilemedi: " + ex.getMessage());
+            }
+        }
+        ticketRepo.delete(t);
     }
     // DİNAMİK FİYATLANDIRMA
     private void checkDynamicPricing(Event event) {

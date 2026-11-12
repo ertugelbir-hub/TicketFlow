@@ -195,8 +195,6 @@ public class SeedConfig {
         List<Seat> selectedSeats = emptySeats.subList(0, takeCount);
 
         // Seçilen koltukları dolu yap
-        selectedSeats.forEach(s -> s.setSold(true));
-        seatRepo.saveAll(selectedSeats);
 
         // Bileti oluştur (Son 1-36 saat içinde alınmış gibi gerçekçi tarih ver)
         Ticket ticket = new Ticket();
@@ -205,7 +203,13 @@ public class SeedConfig {
         ticket.setQuantity(takeCount);
         ticket.setPrice(event.getPrice());
         ticket.setCreatedAt(LocalDateTime.now().minusHours(1 + random.nextInt(36)));
-        ticketRepo.save(ticket);
+        Ticket savedTicket = ticketRepo.save(ticket);
+
+        for (Seat seat : selectedSeats) {
+            seat.setSold(true);
+            seat.setTicket(savedTicket);
+        }
+        seatRepo.saveAll(selectedSeats);
     }
     // 500'den büyük etkinliklerde %20 koltuğu gişe satışı olarak kapatan metot
     private void assignBoxOfficeSeats(Event event, SeatRepository seatRepo, TicketRepository ticketRepo) {
@@ -226,8 +230,6 @@ public class SeedConfig {
 
         // Seçilen koltukları dolu yap ve tek seferde kaydet
         List<Seat> seatsToSell = emptySeats.subList(0, targetSeats);
-        seatsToSell.forEach(s -> s.setSold(true));
-        seatRepo.saveAll(seatsToSell);
 
         // Gişe satışı olarak tek bilet kaydet (Ayşe/Ahmet'in ekranına düşmez, admin raporları tam tutar)
         Ticket ticket = new Ticket();
@@ -236,6 +238,11 @@ public class SeedConfig {
         ticket.setQuantity(targetSeats);
         ticket.setPrice(event.getPrice());
         ticket.setCreatedAt(LocalDateTime.now().minusHours(12));
-        ticketRepo.save(ticket);
+        Ticket savedTicket = ticketRepo.save(ticket);
+        for (Seat seat : seatsToSell) {
+            seat.setSold(true);
+            seat.setTicket(savedTicket);
+        }
+        seatRepo.saveAll(seatsToSell);
     }
 }

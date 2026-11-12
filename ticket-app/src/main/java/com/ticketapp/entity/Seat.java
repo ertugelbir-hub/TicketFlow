@@ -2,6 +2,7 @@ package com.ticketapp.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+
 import java.time.LocalDateTime;
 
 @Entity
@@ -25,6 +26,15 @@ public class Seat {
     @Column(name = "version", nullable = false)
     private Integer version = 0;
 
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ticket_id")
+    private Ticket ticket;
+    public Ticket getTicket() {
+        return ticket;
+    }public void setTicket(Ticket ticket) {
+        this.ticket = ticket;
+    }
 
     public Seat() {}
 
