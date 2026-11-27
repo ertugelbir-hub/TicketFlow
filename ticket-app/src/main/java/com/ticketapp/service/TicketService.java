@@ -20,6 +20,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.cache.annotation.Caching;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -54,7 +55,11 @@ public class TicketService {
     private static final int MAX_RETRY = 3;
 
     @Transactional
-    @CacheEvict(value = "sales_reports", key = "#r.eventId")
+    @Transactional
+    @Caching(evict = {
+    @CacheEvict(value = "sales_reports", key = "#r.eventId"),
+    @CacheEvict(value = "events", allEntries = true)
+    })
     public Ticket purchase(PurchaseRequest r, String username) {
         // 1) quantity validation
         if (r.quantity <= 0) {
