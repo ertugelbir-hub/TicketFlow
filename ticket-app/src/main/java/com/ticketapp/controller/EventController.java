@@ -23,6 +23,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -38,10 +40,12 @@ public class EventController {
     private final EventService service;
     private final SeatRepository seatRepo;
     private final EventRepository eventRepository;
-    public EventController(EventService service, SeatRepository seatRepo, EventRepository eventRepository) {
+    private final SimpMessagingTemplate messagingTemplate;
+    public EventController(EventService service, SeatRepository seatRepo, EventRepository eventRepository, SimpMessagingTemplate messagingTemplate) {
         this.service = service;
         this.seatRepo = seatRepo;
         this.eventRepository = eventRepository;
+        this.messagingTemplate = messagingTemplate;
     }
     //
     @Operation(summary = "Event oluştur (ADMIN)")
@@ -144,8 +148,32 @@ public class EventController {
     public ResponseEntity<List<Seat>> getEventSeats(@PathVariable Long id) {
         return ResponseEntity.ok(seatRepo.findByEventIdOrderByIdAsc(id));
     }
+    @PostMapping("/seats/release")
+    @Transactional
+    public ResponseEntity<?> releaseSeats(@RequestBody List<Long> seatIds) {
+    if (seatIds == null || seatIds.isEmpty()) {
+        return ResponseEntity.ok().build();
+    }
+    List<Seat> seats = seatRepo.findAllById(seatIds);
+    Long eventId = null;
 
+    for (Seat seat : seats) {
+        if (!seat.isSold()) {
+            seat.setHoldExpiresAt(null);
+            eventId = seat.getEvent().getId();
+        }
+    }
+    seatRepo.saveAll(seats);
 
+    if (eventId != null) {
+        try {
+            messagingTemplate.convertAndSend("/topic/events/" + eventId + "/seats", seats);
+        } catch (Exception ex) {
+            System.err.println("Rezerve bırakma socket mesajı gönderilemedi: " + ex.getMessage());
+        }
+    }
+    return ResponseEntity.ok().build();
+}
 
 }
 

@@ -1,5 +1,5 @@
 import "./App.css";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import apiClient from "./apiClient";
 import EventList from "./components/events/EventList";
 import EventDetail from "./components/events/EventDetail";
@@ -30,13 +30,17 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [liveData, setLiveData] = useState(null);
-  const { cartItems, clearCart } = useCart();
+  const { cartItems, clearCart, syncItemPrices } = useCart();
   const [showCart, setShowCart] = useState(false);
 
   const [page, setPage] = useState(0); 
   const [totalPages, setTotalPages] = useState(0); 
   const [currentFilters, setCurrentFilters] = useState({}); 
   const [sortType, setSortType] = useState("upcoming"); 
+  const latestStateRef = useRef({ sortType, currentFilters, page });
+  useEffect(() => {
+  latestStateRef.current = { sortType, currentFilters, page };
+  }, [sortType, currentFilters, page]);
 
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [events, setEvents] = useState([]);
@@ -69,10 +73,32 @@ function App() {
       stompClient.connect({}, () => {
         stompClient.subscribe('/topic/sales', async (message) => {
           try {
-            const eventData = JSON.parse(message.body);                 
+            const eventData = JSON.parse(message.body);      
+
+            if (eventData && (eventData.type === "EVENT_CREATED" || eventData.type === "EVENT_DELETED")) {
+              const { sortType: latestSort, currentFilters: latestFilters, page: latestPage } = latestStateRef.current;
+              loadEvents(latestFilters, latestPage, latestSort);
+              return;
+            }          
             setLiveData(eventData);
             // Güncel fiyati vermek
             if (eventData && eventData.eventId) {
+              // Eğer socket mesajında yeni fiyat doğrudan geldiyse API'ye sormadan anında uygula:
+              if (eventData.price !== undefined) {
+                const updatedPrice = Number(eventData.price);
+                setEvents((prevEvents) =>
+                  prevEvents.map((ev) =>
+                    ev.id === eventData.eventId ? { ...ev, price: updatedPrice } : ev
+                  )
+                );
+                setSelectedEvent((prevSelected) =>
+                  prevSelected && prevSelected.id === eventData.eventId
+                    ? { ...prevSelected, price: updatedPrice }
+                    : prevSelected
+                );
+                return;
+              }
+              // Eski tip mesaj geldiyse yedek olarak rapordan çek:
               try {
                 const res = await apiClient.get("/api/events/reports/sales", {
                   params: { eventId: eventData.eventId }
@@ -113,11 +139,23 @@ function App() {
     if (!isAuthenticated) return;
     loadEvents(currentFilters, 0);
   }, [sortType]);
+  
+  useEffect(() => {
+    if (!events || events.length === 0 || cartItems.length === 0) return;
+    const priceMap = {};
+    events.forEach((ev) => {
+      if (ev.price !== undefined) priceMap[ev.id] = Number(ev.price);
+    });
+    const changed = syncItemPrices(priceMap);
+    if (changed && !showCart) {
+      toast.info("Sepetinizdeki bazı etkinliklerin fiyatı güncellendi.");
+    }
+  }, [events]);
 
-  async function loadEvents(filters = {}, pageNum = 0) {
+  async function loadEvents(filters = {}, pageNum = 0, activeSort = sortType) {
     try {
       setLoading(true);      
-      if (sortType === "best-selling") {
+      if (activeSort === "best-selling") {
         const response = await apiClient.get('/api/events?sort=best-selling');
         let list = response.data || [];
         
@@ -133,8 +171,8 @@ function App() {
         setError("");
         return;
       }
-      const currentSortField = sortType === "newest-added" ? "id" : "dateTime";
-      const currentSortDir = sortType === "newest-added" ? "desc" : "asc";
+      const currentSortField = activeSort === "newest-added" ? "id" : "dateTime";
+      const currentSortDir = activeSort === "newest-added" ? "desc" : "asc";
       const params = {
         page: pageNum,
         size: 6, 
@@ -250,9 +288,16 @@ function App() {
   } else if (showProfile) {  
     content = <Profile onBack={() => setShowProfile(false)} />;
   } else if (showMyTickets) {
-    content = <MyTickets onBack={() => setShowMyTickets(false)} />;
+    content = (
+      <MyTickets 
+        onBack={() => {
+          setShowMyTickets(false);
+          loadEvents(currentFilters, page);
+        }} 
+      />
+    );
   } else if (showCart) {
-    content = <CartPage onBack={() => setShowCart(false)} onSelectEvent={handleSelectEventById} />
+    content = <CartPage liveData={liveData} onBack={() => setShowCart(false)} onSelectEvent={handleSelectEventById} />
   } else if (showFavorites) {
     content = <Favorites onEventSelect={(event) => {
       setSelectedEvent(event);

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useCart } from '../../context/CartContext';
 import PaymentModal from '../common/PaymentModal';
 import { toast } from 'react-toastify';
@@ -7,13 +7,37 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import PurchaseSuccessModal from '../common/PurchaseSuccessModal';
 
-const CartPage = ({ onBack, onSelectEvent }) => {
-  const { cartItems, removeFromCart, clearCart, totalPrice,removeCouponFromItem } = useCart();
+
+const CartPage = ({ onBack, onSelectEvent}) => {
+  const { cartItems, removeFromCart, clearCart, totalPrice, removeCouponFromItem, syncItemPrices } = useCart();
   const [showPayment, setShowPayment] = useState(false);
   const navigate = useNavigate();
   const { t } = useTranslation();
   const [purchasedTickets, setPurchasedTickets] = useState(null);
-const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+
+useEffect(() => {
+  if (cartItems.length === 0) return;
+  const checkLatestPrices = async () => {
+    try {
+      const uniqueEventIds = [...new Set(cartItems.map(i => i.eventId))];
+      const priceMap = {};
+      for (const evId of uniqueEventIds) {
+        const res = await apiClient.get("/api/events/reports/sales", { params: { eventId: evId } });
+        if (res.data && res.data.price !== undefined) {
+          priceMap[evId] = res.data.price;
+        }
+      }
+      const changed = syncItemPrices(priceMap);
+      if (changed) {
+        toast.info("Sepetinizdeki bazı etkinliklerin bilet fiyatları doluluk nedeniyle güncellendi.");
+      }
+    } catch (e) {
+      console.error("Sepet fiyatları güncellenemedi:", e);
+    }
+  };
+  checkLatestPrices();
+}, []);
   const handleCheckout = async () => {
     try {      
       const ticketsCreated = []
@@ -41,6 +65,18 @@ const [showSuccessModal, setShowSuccessModal] = useState(false);
       toast.error(t('toasts.paymentError', { msg: errMsg }));
     }
   };
+
+  const handleRemoveItem = async (item) => {
+  try {
+    if (item.seatIds && item.seatIds.length > 0) {
+      await apiClient.post("/api/events/seats/release", item.seatIds);
+    }
+  } catch (err) {
+    console.error("Koltuk rezervasyonu serbest bırakılamadı:", err);
+  } finally {
+    removeFromCart(item.id);
+  }
+};
 
  if (cartItems.length === 0 && !showSuccessModal) {
     return (
@@ -113,7 +149,7 @@ const [showSuccessModal, setShowSuccessModal] = useState(false);
                 
                 <div className="d-flex align-items-center gap-3">
                   <span className="fs-5 fw-bold">{item.price.toFixed(2)} ₺</span>
-                  <button onClick={() => removeFromCart(item.id)} className="btn btn-outline-danger btn-sm">{t('cartPage.delete')}</button>
+                  <button onClick={() => handleRemoveItem(item)} className="btn btn-outline-danger btn-sm">{t('cartPage.delete')}</button>
                 </div>
               </div>
             </div>

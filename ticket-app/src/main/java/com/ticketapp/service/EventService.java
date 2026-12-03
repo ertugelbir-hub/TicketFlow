@@ -18,6 +18,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -39,11 +40,13 @@ public class EventService {
     private final EventRepository repo;
     private final TicketRepository ticketRepo;
     private final SeatRepository seatRepo;
+    private final SimpMessagingTemplate messagingTemplate;
 
-    public EventService(EventRepository repo, TicketRepository ticketRepo, SeatRepository seatRepo) {
+    public EventService(EventRepository repo, TicketRepository ticketRepo, SeatRepository seatRepo, SimpMessagingTemplate messagingTemplate) {
         this.repo = repo;
         this.ticketRepo = ticketRepo;
         this.seatRepo = seatRepo;
+        this.messagingTemplate = messagingTemplate;
     }
 
     /**
@@ -91,6 +94,11 @@ public class EventService {
         }
         Event savedEvent = repo.save(e);
         generateSeatsForEvent(savedEvent);
+        try {
+         messagingTemplate.convertAndSend("/topic/sales", java.util.Map.of("type", "EVENT_CREATED", "eventId", savedEvent.getId()));
+     } catch (Exception ex) {
+         System.err.println("Yeni etkinlik socket mesajı gönderilemedi: " + ex.getMessage());
+     }
         return savedEvent;
     }
     @Cacheable(value = "events")
@@ -124,6 +132,13 @@ public class EventService {
             throw new RuntimeException(ErrorMessages.EVENT_NOT_FOUND);
         }
         repo.deleteById(id);
+
+        try {
+            messagingTemplate.convertAndSend("/topic/sales", java.util.Map.of("type", "EVENT_DELETED", "eventId", id));
+        } catch (Exception ex) {
+            System.err.println("Etkinlik silme socket mesajı gönderilemedi: " + ex.getMessage());
+        }
+    
     }
     @Cacheable(value = "sales_reports", key = "#eventId")
     public SalesReport salesReport(Long eventId) {

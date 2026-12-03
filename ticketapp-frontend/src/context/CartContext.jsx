@@ -33,6 +33,25 @@ export const CartProvider = ({ children }) => {
       })
     );
   };
+  const syncItemPrices = (updatedPricesMap) => {
+    let priceChanged = false;
+    setCartItems((prev) =>
+      prev.map((item) => {
+        const latestUnitPrice = updatedPricesMap[item.eventId];
+        if (latestUnitPrice !== undefined) {
+          const expectedTotal = Number(
+            (item.quantity * latestUnitPrice * (item.couponCode ? 0.80 : 1)).toFixed(2)
+          );
+          if (expectedTotal !== item.price) {
+            priceChanged = true;
+            return { ...item, price: expectedTotal };
+          }
+        }
+        return item;
+      })
+    );
+    return priceChanged;
+  };
 
   const clearCart = () => {
     setCartItems([]);
@@ -41,8 +60,8 @@ export const CartProvider = ({ children }) => {
   const totalPrice = cartItems.reduce((acc, item) => acc + item.price, 0);
 
   return (
-    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, clearCart, totalPrice,removeCouponFromItem }}>
+    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, clearCart, totalPrice,removeCouponFromItem,syncItemPrices }}>
       {children}
     </CartContext.Provider>
   );
-};
+  };

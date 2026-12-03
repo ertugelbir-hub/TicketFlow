@@ -55,7 +55,6 @@ public class TicketService {
     private static final int MAX_RETRY = 3;
 
     @Transactional
-    @Transactional
     @Caching(evict = {
     @CacheEvict(value = "sales_reports", key = "#r.eventId"),
     @CacheEvict(value = "events", allEntries = true)
@@ -133,7 +132,8 @@ public class TicketService {
                 // 3. Koltukları dolu yap ve bu bilete (savedTicket) bağla
                 for (Seat seat : selectedSeats) {
                     seat.setSold(true);
-                    seat.setTicket(savedTicket); // Koltuğa bilet bağlandı
+                    seat.setTicket(savedTicket); 
+                    seat.setHoldExpiresAt(null);
                 }
                 seatRepo.saveAll(selectedSeats);
                 try {
@@ -171,7 +171,7 @@ public class TicketService {
                     System.err.println("Kafka bildirim hatası: " + ex.getMessage());
                     ex.printStackTrace();
                 }
-                checkDynamicPricing(e);
+                checkDynamicPricing(e, r.seatIds.size());
                 return savedTicket;
 
 
@@ -204,9 +204,11 @@ public class TicketService {
     public List<Ticket> listByUsername(String username) {
         return ticketRepo.findByUsername(username);
     }
-
-    @Transactional
-    @CacheEvict(value = "sales_reports", allEntries = true)
+    @Caching(evict = {
+    @CacheEvict(value = "sales_reports", allEntries = true),
+    @CacheEvict(value = "events", allEntries = true)
+    })
+    @Transactional    
     public void cancel(Long ticketId, String username) {
         Ticket t = ticketRepo.findById(ticketId)
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.TICKET_NOT_FOUND));
@@ -226,6 +228,7 @@ public class TicketService {
         for (Seat seat : bookedSeats) {
             seat.setSold(false);
             seat.setTicket(null);
+            seat.setHoldExpiresAt(null);
         }
         seatRepo.saveAll(bookedSeats);
 
@@ -236,32 +239,66 @@ public class TicketService {
                 System.err.println("Socket mesajı gönderilemedi: " + ex.getMessage());
             }
         }
-        ticketRepo.delete(t);
-    }
-    // DİNAMİK FİYATLANDIRMA
-    private void checkDynamicPricing(Event event) {
-        //  Şu ana kadar o etkinlik için satılan bilet sayısını bul
-        int totalSold = ticketRepo.sumQuantityByEventId(event.getId());
+        ticketRepo.delete(t);    
+          
+       Event event = t.getEvent();
+        int remainingSold = ticketRepo.sumQuantityByEventId(event.getId());
+        int previousSold = remainingSold + t.getQuantity();       
+            // İade sonrası %80'in altına düştüyse, %80 ve üzerinde kaç kademe zamlandıysa hepsini geri al
+            int thresholdSeats = (int) Math.ceil(event.getTotalSeats() * 0.80);
+            if (previousSold >= thresholdSeats) {
+            int effectiveEnd = Math.max(remainingSold, thresholdSeats - 1);
+            int stepsToRevert = previousSold - effectiveEnd;
+            if (stepsToRevert > 0) {
+                java.math.BigDecimal updatedPrice = event.getPrice();
+                for (int i = 0; i < stepsToRevert; i++) {
+                    updatedPrice = updatedPrice.divide(java.math.BigDecimal.valueOf(1.10), 2, java.math.RoundingMode.HALF_UP);
+                }
+                event.setPrice(updatedPrice);
+                eventRepo.save(event);
 
-        // Doluluk oranını hesapla (Örn: 80/100 = 0.8)
-        double occupancyRate = (double) totalSold / event.getTotalSeats();
-
-        // Eğer doluluk %80'i (0.80) geçtiyse zam yap
-        if (occupancyRate >= 0.80) {
-            // Mevcut fiyatı al
-            java.math.BigDecimal currentPrice = event.getPrice();
-
-            // Fiyatı %10 artır (1.10 ile çarp)
-            java.math.BigDecimal newPrice = currentPrice.multiply(java.math.BigDecimal.valueOf(1.10));
-
-            // Yeni fiyatı kaydet
-            event.setPrice(newPrice);
-            eventRepo.save(event);
-
-            /*("📢 DİNAMİK FİYAT: " + event.getTitle() + " %80 doluluğu geçti! Yeni Fiyat: " + newPrice);*/
+            try {
+                messagingTemplate.convertAndSend(
+                        "/topic/sales",
+                        java.util.Map.of("type", "PRICE_UPDATED", "eventId", event.getId(), "price", updatedPrice)
+                );
+            } catch (Exception ex) {
+                System.err.println("İade fiyat socket mesajı gönderilemedi: " + ex.getMessage());
+            }
         }
     }
+    }
+    // DİNAMİK FİYATLANDIRMA
+    private void checkDynamicPricing(Event event, int addedSeats) {
+        //  Şu ana kadar o etkinlik için satılan bilet sayısını bul
+        int totalSold = ticketRepo.sumQuantityByEventId(event.getId());
+        int previousSold = totalSold - addedSeats;
+        int thresholdSeats = (int) Math.ceil(event.getTotalSeats() * 0.80);
 
+        if (totalSold >= thresholdSeats) {
+            int effectiveStart = Math.max(previousSold, thresholdSeats - 1);
+            int stepsToIncrease = totalSold - effectiveStart;
+
+            if (stepsToIncrease > 0) {
+                java.math.BigDecimal newPrice = event.getPrice();
+                for (int i = 0; i < stepsToIncrease; i++) {
+                    newPrice = newPrice.multiply(java.math.BigDecimal.valueOf(1.10))
+                            .setScale(2, java.math.RoundingMode.HALF_UP);
+                }
+                event.setPrice(newPrice);
+                eventRepo.save(event);
+        try {
+            messagingTemplate.convertAndSend(
+                "/topic/sales",
+                java.util.Map.of("type", "PRICE_UPDATED", "eventId", event.getId(), "price", newPrice)
+            );
+        } catch (Exception ex) {
+            System.err.println("Zam socket mesajı gönderilemedi: " + ex.getMessage());
+        }
+    }
+ }
+ }
+    
     public List<Ticket> myTickets(String username) {
         return ticketRepo.findByUsername(username);
     }

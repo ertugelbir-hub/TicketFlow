@@ -46,7 +46,7 @@ public class Event implements Serializable {
     private String imageUrl;
 
     @Column(columnDefinition = "VARCHAR(50)")
-    private String type;
+    private String type;    
 
     @Version
     private Integer version;
@@ -62,4 +62,5 @@ public class Event implements Serializable {
     @jakarta.persistence.OneToMany(mappedBy = "event", cascade = jakarta.persistence.CascadeType.REMOVE)
     @com.fasterxml.jackson.annotation.JsonIgnore
     private java.util.List<Favorite> favorites;
-}
+         
+} 
