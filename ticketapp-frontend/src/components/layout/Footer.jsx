@@ -50,6 +50,16 @@ function Footer() {
           <span className="badge bg-black bg-opacity-40 border border-secondary border-opacity-25 text-secondary fw-normal px-2 py-1">
             Kafka & Redis
           </span>
+          
+          <a
+            href="http://localhost:8025"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-sm btn-outline-warning py-0 px-2 text-decoration-none"
+            style={{ fontSize: '0.72rem', lineHeight: '1.6' }}
+          >
+            Mailpit ↗
+          </a>
 
           {/* Swagger API Dokümantasyon Butonu */}
           <a 
@@ -72,7 +82,7 @@ function Footer() {
           >
             GitHub ↗
           </a>
-
+          
           <span className="text-secondary opacity-50 ms-1">•</span>
           <span className="text-secondary ms-1">© 2026</span>
         </div>

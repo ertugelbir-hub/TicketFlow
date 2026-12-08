@@ -76,6 +76,7 @@ services:
       - ticket-network
     volumes:
       - kafka-data:/var/lib/kafka/data 
+      
 
   # BACKEND 
   backend:
@@ -94,6 +95,12 @@ services:
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       APP_REDIS_URL: redis://redis:6379
       SPRING_DATA_REDIS_HOST: redis
+      SPRING_MAIL_HOST: mailpit
+      SPRING_MAIL_PORT: 1025
+      SPRING_MAIL_USERNAME: noreply@ticketflow.local
+      SPRING_MAIL_PASSWORD: ""
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH: "false"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE: "false"
     depends_on:
       - db
       - kafka
@@ -115,6 +122,15 @@ services:
     volumes:
       - ./ticketapp-frontend:/app
       - /app/node_modules
+
+  mailpit:
+    image: axllent/mailpit
+    container_name: ticket-mailpit
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+    networks:
+      - ticket-network
       
 
 # VOLUMES

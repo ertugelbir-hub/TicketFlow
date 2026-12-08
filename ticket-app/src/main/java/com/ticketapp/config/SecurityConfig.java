@@ -52,6 +52,7 @@ public class SecurityConfig {
                .requestMatchers(HttpMethod.GET, "/api/events/**").permitAll()
 
                 // Admin yetkileri
+               .requestMatchers(HttpMethod.POST, "/api/events/seats/release").authenticated()
                .requestMatchers(HttpMethod.POST, "/api/events/**").hasRole("ADMIN")
                .requestMatchers(HttpMethod.PUT, "/api/events/**").hasRole("ADMIN")
                .requestMatchers(HttpMethod.DELETE, "/api/events/**").hasRole("ADMIN")

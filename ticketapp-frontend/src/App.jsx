@@ -148,7 +148,7 @@ function App() {
     });
     const changed = syncItemPrices(priceMap);
     if (changed && !showCart) {
-      toast.info("Sepetinizdeki bazı etkinliklerin fiyatı güncellendi.");
+      toast.info(t('toasts.cartPriceUpdated'));
     }
   }, [events]);
 
@@ -199,7 +199,7 @@ function App() {
       } else if (e.response && e.response.status === 401) {
         handleLogout();
       } else {
-        setError("Etkinlikler yüklenirken hata oluştu.");
+        setError(t('toasts.eventsLoadError'));
       }
     } finally {
       setLoading(false);

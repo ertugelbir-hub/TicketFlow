@@ -40,10 +40,12 @@ class EventServiceTest {
     private SeatRepository seatRepository;
 
     private EventService eventService;
+    @Mock
+    private org.springframework.messaging.simp.SimpMessagingTemplate messagingTemplate;
 
     @BeforeEach
     void setUp() {
-        eventService = new EventService(eventRepository, ticketRepository, seatRepository);
+        eventService = new EventService(eventRepository, ticketRepository, seatRepository, messagingTemplate);
     }
 
     @Test
@@ -73,7 +75,7 @@ class EventServiceTest {
         assertNotNull(result);
         assertEquals("Test Event", result.getTitle());
         verify(eventRepository).save(any(Event.class));
-        verify(seatRepository, times(100)).save(any());
+        verify(seatRepository).saveAll(anyList());
     }
 
     @Test

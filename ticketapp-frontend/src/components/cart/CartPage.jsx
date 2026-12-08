@@ -30,7 +30,7 @@ useEffect(() => {
       }
       const changed = syncItemPrices(priceMap);
       if (changed) {
-        toast.info("Sepetinizdeki bazı etkinliklerin bilet fiyatları doluluk nedeniyle güncellendi.");
+        toast.info(t('toasts.cartPriceUpdated'));
       }
     } catch (e) {
       console.error("Sepet fiyatları güncellenemedi:", e);
@@ -127,7 +127,7 @@ useEffect(() => {
          type="button"
           onClick={() => {
          removeCouponFromItem(item.id);
-          toast.info("Kupon kaldırıldı.");
+          toast.info(t('toasts.couponRemoved'));
         }}
         style={{
           background: 'transparent',
@@ -138,7 +138,7 @@ useEffect(() => {
           cursor: 'pointer',
           lineHeight: 1
      }}
-          title="Kuponu Kaldır"
+          title={t('eventDetail.removeCoupon')}
   >
       ✖
     </button>
@@ -147,37 +147,37 @@ useEffect(() => {
 </p>
 </div>
                 
-                <div className="d-flex align-items-center gap-3">
-                  <span className="fs-5 fw-bold">{item.price.toFixed(2)} ₺</span>
-                  <button onClick={() => handleRemoveItem(item)} className="btn btn-outline-danger btn-sm">{t('cartPage.delete')}</button>
-                </div>
-              </div>
-            </div>
-          ))}
+       <div className="d-flex align-items-center gap-3">
+          <span className="fs-5 fw-bold">{item.price.toFixed(2)} ₺</span>
+             <button onClick={() => handleRemoveItem(item)} className="btn btn-outline-danger btn-sm">{t('cartPage.delete')}</button>
+         </div>
         </div>
+       </div>
+        ))}
+    </div>
     
-        <div className="col-md-4">
-          <div className="card bg-secondary bg-opacity-25 text-white p-3">
-            <h4>{t('cartPage.summaryTitle')}</h4>
-            <hr />
-            <div className="d-flex justify-content-between fs-4 fw-bold mb-4">
-              <span>{t('cartPage.total')}</span>
-              <span className="text-warning">{totalPrice.toFixed(2)} ₺</span>
-            </div>
+    <div className="col-md-4">
+    <div className="card bg-secondary bg-opacity-25 text-white p-3">
+       <h4>{t('cartPage.summaryTitle')}</h4>
+     <hr />
+     <div className="d-flex justify-content-between fs-4 fw-bold mb-4">
+        <span>{t('cartPage.total')}</span>
+        <span className="text-warning">{totalPrice.toFixed(2)} ₺</span>
+     </div>
             
-            <button 
-              onClick={() => setShowPayment(true)} 
-              className="btn btn-success w-100 py-2 fs-5"
-            >
-             {t('cartPage.checkoutBtn')}
-            </button>
-          </div>
-        </div>
-      </div>
+   <button 
+      onClick={() => setShowPayment(true)} 
+       className="btn btn-success w-100 py-2 fs-5"
+       >
+    {t('cartPage.checkoutBtn')}
+   </button>
+    </div>
+  </div>
+ </div>
     
       {showPayment && (
         <PaymentModal 
-          totalAmount={totalPrice.toFixed(2)}
+          totalAmount={totalPrice.toFixed(2) + " ₺"}
           onClose={() => setShowPayment(false)}
           onConfirm={() => {
             setShowPayment(false);

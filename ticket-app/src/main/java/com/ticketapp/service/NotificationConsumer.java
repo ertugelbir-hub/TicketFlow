@@ -53,7 +53,7 @@ public class NotificationConsumer {
             String mailIcerigi = "Merhaba " + event.getUsername() + ",\n\n" +
                     "Satın alma işleminiz başarıyla gerçekleşti.\n" +
                     "Dijital biletiniz EKTE yer almaktadır.\n\n" +
-                    "İyi eğlenceler!\nTicketApp Ekibi";
+                    "İyi eğlenceler!\nTicketFlow Ekibi";
 
             // C) Maili PDF ekiyle gönder
             // Eğer kullanıcının maili yoksa test maili kullan

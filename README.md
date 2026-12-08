@@ -7,6 +7,7 @@
 ![Redis](https://img.shields.io/badge/Redis-Cache%20%26%20RateLimit-red?style=flat&logo=redis)
 ![Apache Kafka](https://img.shields.io/badge/Apache%20Kafka-Event--Driven-black?style=flat&logo=apachekafka)
 ![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat&logo=docker)
+![Mailpit](https://img.shields.io/badge/Mailpit-SMTP%20Test-0ea5e9?style=flat)
 
 > [!TIP]
 > **Modüler Mimari ve Commit Geçmişi:**  
@@ -132,6 +133,7 @@ docker compose down
 | **PostgreSQL 15** | `5432` | `localhost:5432` (DB: `ticketdb`, User: `postgres`, Pass: `password123`) | İlişkisel Ana Veritabanı |
 | **Redis** | `6379` | `localhost:6379` | Dağıtık Önbellek & Bucket4j Rate Limiting |
 | **Apache Kafka** | `9092` | `localhost:9092` (Docker içi: `kafka:29092`) | Eşzamanlı Bildirim & Mesaj Kuyruğu |
+| **Mailpit** | `5173` | [http://localhost:8025/](http://localhost:8025/) | Mail arayüzü |
 
 ---
 

@@ -60,7 +60,8 @@
     "goSelect": "Hemen Bir Etkinlik Seç!",
     "perPiece": "Tanesi:",
     "ticketId": "Bilet #",
-    "noEventInfo": "Etkinlik Bilgisi Yok"
+    "noEventInfo": "Etkinlik Bilgisi Yok",
+    "downloadPdf": "PDF İndir"
   },
   "favoritesPage": {
     "title": "❤️ Favori Etkinliklerim",
@@ -118,7 +119,8 @@
     "purchaseSuccess": "🎉 {{count}} adet bilet başarıyla alındı!",
     "purchaseError": "Satın alma işlemi başarısız oldu.",
     "justSold": "⚠️ Az önce {{count}} bilet daha satıldı!",
-    "couponPlaceholder": "Kupon Kodu (Örn: YILBASI)"
+    "couponPlaceholder": "Kupon Kodu (Örn: YILBASI)",
+    "removeCoupon": "Kaldır"
   },
   "admin": {
     "title": "Yönetici Paneli",
@@ -183,7 +185,8 @@
       "eventName": "Etkinlik Adı",
       "periodInc": "Dönem Geliri",
       "allTime": "Tüm Zaman",
-      "allTimeInc": "Tüm Zaman Geliri"
+      "allTimeInc": "Tüm Zaman Geliri",
+      "clearBtn": "Temizle"
     },
     "tickets": {
       "title": "Satılan Tüm Biletler",
@@ -207,7 +210,7 @@
   }
 },
   "errors": {
-    "rateLimit": "Aga çok hızlısın, biraz yavaşla! Lütfen 1 dakika bekle."
+    "rateLimit": "Çok hızlı işlem yapıyorsunuz, lütfen {{seconds}} saniye bekleyin."
     },
     "seatMap": {
   "leftTribune": "SOL TRİBÜN",
@@ -227,11 +230,13 @@
   "year": "Yıl",
   "cvc": "CVC",
   "payAndFinish": "{{amount}} Öde ve Bitir",
-  "validationWarning": "Lütfen tüm kart bilgilerini eksiksiz doldurun!"
+  "validationWarning": "Lütfen tüm kart bilgilerini eksiksiz doldurun!",
+  "fillTestCard": "Test Kartı Bilgilerini Doldur"
 },
 "footer": {
   "status": "Sunucu Durumu",
-  "statusTooltip": "Tüm servisler aktif"
+  "statusTooltip": "Tüm servisler aktif",
+  "mailInbox": "Mail Kutusu"
 },
 "toasts": {
     "welcome": "👋 Hoşgeldin {{username}}",
@@ -267,11 +272,14 @@
     "eventNotFound": "Etkinlik bulunamadı.",
     "eventDetailError": "Etkinlik detayına ulaşılamadı.",
     "rateLimitWait": "Çok fazla istek gönderdiniz! Lütfen {{seconds}} saniye bekleyin. ⏳",
-    "rateLimitSlowDown": "Aga çok hızlısın, biraz yavaşla! Lütfen {{seconds}} saniye bekle. ⏳",
+    "rateLimitSlowDown": "Çok hızlı işlem yapıyorsunuz, lütfen {{seconds}} saniye bekleyin.",
     "serverUnreachable": "Sunucuya erişilemiyor veya bilinmeyen bir hata oluştu.",
     "invalidCredentials": "Kullanıcı adı veya şifre hatalı.",
     "unexpectedError": "Beklenmedik bir hata oluştu.",
-    "confirmAction": "Bu işlemi yapmak istediğine emin misin?"
+    "confirmAction": "Bu işlemi yapmak istediğine emin misin?",
+    "cartPriceUpdated": "Sepetinizdeki bazı etkinliklerin bilet fiyatları doluluk nedeniyle güncellendi.",
+    "couponRemoved": "Kupon kaldırıldı.",
+    "eventsLoadError": "Etkinlikler yüklenirken bir hata oluştu."
     
   },
   "successModal": {
@@ -281,7 +289,10 @@
     "success": "İşlem Başarılı",
     "hint": "Etkinlik girişinde bu QR kodunu okutarak doğrudan geçiş yapabilirsiniz.",
     "downloadPdf": "QR Kodlu Biletini İndir",
-    "continueShopping": "← Alışverişe Devam Et"
+    "continueShopping": "← Alışverişe Devam Et",
+    "emailSentTitle": "PDF Biletiniz E-postanıza Gönderildi!",
+    "emailSentDesc": "Kayıtlı e-posta adresinize QR kodlu biletiniz iletildi.",
+    "openMailpit": "E-posta Kutusunu Aç (Mailpit)"
   },
   "modals": {
     "analysisTitle": "Etkinlik Analizi",

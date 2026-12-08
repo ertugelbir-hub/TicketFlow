@@ -60,7 +60,8 @@
     "goSelect": "Jetzt ein Event auswählen!",
     "perPiece": "Pro Stück:",
     "ticketId": "Ticket #",
-    "noEventInfo": "Keine Event-Info"
+    "noEventInfo": "Keine Event-Info",
+    "downloadPdf": "PDF herunterladen"
   },
   "favoritesPage": {
     "title": "❤️ Meine Lieblings-Events",
@@ -118,7 +119,8 @@
     "purchaseSuccess": " {{count}} Tickets erfolgreich gekauft!",
     "purchaseError": "Kauf fehlgeschlagen.",
     "justSold": "⚠️ Gerade wurden {{count}} weitere Tickets verkauft!",
-    "couponPlaceholder": "Gutscheincode (Bsp: YILBASI)"
+    "couponPlaceholder": "Gutscheincode (Bsp: YILBASI)",
+    "removeCoupon": "Entfernen"
   },
   "admin": {
     "title": "Admin-Bereich",
@@ -182,7 +184,8 @@
       "eventName": "Event-Name",
       "periodInc": "Perioden-Einkommen",
       "allTime": "Gesamte Zeit",
-      "allTimeInc": "Gesamteinnahmen"
+      "allTimeInc": "Gesamteinnahmen",
+      "clearBtn": "Zurücksetzen"
     },
     "tickets": {
       "title": "Alle verkauften Tickets",
@@ -226,12 +229,14 @@
   "year": "Jahr",
   "cvc": "CVC",
   "payAndFinish": "{{amount}} bezahlen und abschließen",
-  "validationWarning": "Bitte füllen Sie alle Kartendaten vollständig aus!"
+  "validationWarning": "Bitte füllen Sie alle Kartendaten vollständig aus!",
+  "fillTestCard": "Testkartendaten ausfüllen"
   
 },
 "footer": {
   "status": "Serverstatus",
-  "statusTooltip": "Alle Systeme betriebsbereit"
+  "statusTooltip": "Alle Systeme betriebsbereit",
+  "mailInbox": "Posteingang"
 },
 "toasts": {
     "welcome": "👋 Willkommen {{username}}",
@@ -271,7 +276,10 @@
     "serverUnreachable": "Server nicht erreichbar oder ein unbekannter Fehler ist aufgetreten.",
     "invalidCredentials": "Benutzername oder Passwort falsch.",
     "unexpectedError": "Ein unerwarteter Fehler ist aufgetreten.",
-    "confirmAction": "Sind Sie sicher, dass Sie fortfahren möchten?"
+    "confirmAction": "Sind Sie sicher, dass Sie fortfahren möchten?",
+    "cartPriceUpdated": "Die Ticketpreise für einige Events in Ihrem Warenkorb wurden aufgrund der Auslastung aktualisiert.",
+    "couponRemoved": "Gutschein entfernt.",
+    "eventsLoadError": "Beim Laden der Veranstaltungen ist ein Fehler aufgetreten."
   },
   "successModal": {
     "title": "Herzlichen Glückwunsch! Ihr Ticket ist bereit",
@@ -280,7 +288,10 @@
     "success": "Erfolgreich",
     "hint": "Sie können diesen QR-Code direkt am Einlass der Veranstaltung scannen lassen.",
     "downloadPdf": "QR-Ticket herunterladen",
-    "continueShopping": "← Weiter einkaufen"
+    "continueShopping": "← Weiter einkaufen",
+    "emailSentTitle": "Ihr PDF-Ticket wurde per E-Mail gesendet!",
+    "emailSentDesc": "Ihr Ticket mit QR-Code wurde an Ihre registrierte E-Mail-Adresse gesendet.",
+    "openMailpit": "Posteingang öffnen (Mailpit)"
   },
   "modals": {
     "analysisTitle": "Event-Analyse",

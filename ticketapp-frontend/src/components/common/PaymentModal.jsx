@@ -93,7 +93,7 @@ const PaymentModal = ({ totalAmount, onClose, onConfirm }) => {
                cvc: '123',
                focus: ''
             })}
-             >      Test Kartı Bilgilerini Doldur   
+             >      {t('paymentModal.fillTestCard')}
          </button>
           {/* Kart Numarası */}
           <div className="mb-3">

@@ -30,7 +30,7 @@ function PurchaseSuccessModal({ ticketData, onClose, onGoToTickets,onDismiss }) 
       padding: '20px'
     }}>
       <div 
-        className="card text-center p-4 p-md-5 bg-dark text-white border-0 shadow-lg position-relative"
+        className="text-center p-4 p-md-5 bg-dark text-white border-0 shadow-lg position-relative"
         style={{
           maxWidth: '480px',
           width: '100%',
@@ -100,6 +100,34 @@ function PurchaseSuccessModal({ ticketData, onClose, onGoToTickets,onDismiss }) 
           >
             {t('successModal.continueShopping')}
           </button>
+        </div>
+        <div
+          className="mt-3 p-3 rounded-3 text-center"
+          style={{
+            backgroundColor: 'rgba(56, 189, 248, 0.08)',
+            border: '1px dashed rgba(56, 189, 248, 0.4)'
+          }}
+        >
+          <div className="fw-bold text-info mb-1" style={{ fontSize: '0.92rem' }}>
+            {t('successModal.emailSentTitle')}
+          </div>
+          <small className="text-secondary d-block mb-2" style={{ fontSize: '0.8rem' }}>
+            {t('successModal.emailSentDesc')}
+          </small>
+          <a
+            href="http://localhost:8025"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-sm fw-semibold"
+            style={{
+              color: '#38bdf8',
+              borderRadius: '8px',
+              border: '1px solid rgba(56, 189, 248, 0.45)',
+              backgroundColor: 'rgba(56, 189, 248, 0.12)'
+            }}
+          >
+            {t('successModal.openMailpit')} ↗
+          </a>
         </div>
 
       </div>

@@ -49,6 +49,8 @@ class EventControllerTest {
 
     @MockBean
     com.ticketapp.security.JwtService jwtService;
+    @MockBean
+    private org.springframework.messaging.simp.SimpMessagingTemplate messagingTemplate;
 
 
     @Test

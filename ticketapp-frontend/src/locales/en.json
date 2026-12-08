@@ -60,7 +60,8 @@
     "goSelect": "Choose an Event Now!",
     "perPiece": "Per piece:",
     "ticketId": "Ticket #",
-    "noEventInfo": "No Event Info"
+    "noEventInfo": "No Event Info",
+    "downloadPdf": "Download PDF"
   },
   "favoritesPage": {
     "title": "❤️ My Favorite Events",
@@ -118,7 +119,8 @@
     "purchaseSuccess": "{{count}} tickets successfully purchased!",
     "purchaseError": "Purchase failed.",
     "justSold": "⚠️ {{count}} more tickets were just sold!",
-    "couponPlaceholder": "Coupon Code (Ex: YILBASI)"
+    "couponPlaceholder": "Coupon Code (Ex: YILBASI)",
+    "removeCoupon": "Remove"
   },
   "admin": {
     "title": "Admin Panel",
@@ -184,7 +186,8 @@
       "eventName": "Event Name",
       "periodInc": "Period Income",
       "allTime": "All Time",
-      "allTimeInc": "All Time Income"
+      "allTimeInc": "All Time Income",
+      "clearBtn": "Clear"
     },
     "tickets": {
       "title": "All Sold Tickets",
@@ -229,11 +232,13 @@
   "year": "Year",
   "cvc": "CVC",
   "payAndFinish": "Pay {{amount}} and Complete",
-  "validationWarning": "Please fill in all card details completely!"
+  "validationWarning": "Please fill in all card details completely!",
+  "fillTestCard": "Fill Test Card Details"
 },
 "footer": {
   "status": "Server Status",
-  "statusTooltip": "All systems operational"
+  "statusTooltip": "All systems operational",
+  "mailInbox": "Mail Inbox"
 },
 "toasts": {
     "welcome": "👋 Welcome {{username}}",
@@ -273,7 +278,10 @@
     "serverUnreachable": "Server is unreachable or an unknown error occurred.",
     "invalidCredentials": "Invalid username or password.",
     "unexpectedError": "An unexpected error occurred.",
-    "confirmAction": "Are you sure you want to proceed?"
+    "confirmAction": "Are you sure you want to proceed?",
+    "cartPriceUpdated": "Ticket prices for some events in your cart were updated due to occupancy.",
+    "couponRemoved": "Coupon removed.",
+    "eventsLoadError": "An error occurred while loading events."
   },
   "successModal": {
     "title": "Congratulations! Your Ticket is Ready",
@@ -282,7 +290,10 @@
     "success": "Success",
     "hint": "You can scan this QR code directly at the event entrance for admission.",
     "downloadPdf": "Download QR Ticket",
-    "continueShopping": "← Continue Shopping"
+    "continueShopping": "← Continue Shopping",
+    "emailSentTitle": "Your PDF Ticket Has Been Sent!",
+    "emailSentDesc": "Your QR-coded ticket has been delivered to your registered email address.",
+    "openMailpit": "Open Mail Inbox (Mailpit)"
   },
   "modals": {
     "analysisTitle": "Event Analysis",

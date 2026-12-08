@@ -165,8 +165,7 @@ const formatDateTime = (dateStr) => {
       const res = await apiClient.post("/api/tickets/purchase", requestBody);
       toast.success(t('eventDetail.purchaseSuccess', { count: selectedSeatIds.length }));
       setPurchasedTicket(res.data);
-      setShowSuccessModal(true);setPurchasedTicket(res.data);
-      setShowSuccessModal(true);
+      setShowSuccessModal(true);      
 
       // Sıfırlama
       setSelectedSeatIds([]);
@@ -298,10 +297,10 @@ const formatDateTime = (dateStr) => {
              onClick={() => {
               setDiscountApplied(false);
                 setCouponCode("");
-               toast.info("Kupon kaldırıldı.");
+               toast.info(t('toasts.couponRemoved'));
      }}
     >
-     Kaldır ✖
+     {t('eventDetail.removeCoupon')} ✖
        </button>
       ) : (
      <button
