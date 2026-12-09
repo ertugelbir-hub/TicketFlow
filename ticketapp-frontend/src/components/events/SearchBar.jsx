@@ -83,6 +83,7 @@ useEffect(() => {
               <option value="Theatre">{t('admin.add.types.theatre', 'Tiyatro')}</option>
               <option value="Cinema">{t('admin.add.types.cinema', 'Sinema')}</option>
               <option value="Sport">{t('admin.add.types.sport', 'Spor')}</option>
+              <option value="Stand-up">Stand-up</option>
             </select>
           </div>
 

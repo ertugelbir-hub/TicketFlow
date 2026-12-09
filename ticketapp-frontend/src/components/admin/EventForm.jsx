@@ -107,6 +107,7 @@ function EventForm({ initialData, onSubmit, loading, onCancel }) {
                 <option value="Theatre">{t('admin.add.types.theatre')}</option>
                 <option value="Cinema">{t('admin.add.types.cinema')}</option>
                 <option value="Sport">{t('admin.add.types.sport')}</option>
+                <option value="Stand-up">Stand-up</option>
               </select>
             </div>
             
